@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Drift for YouTube",
+  "description": "Float the playing YouTube video across Mac desktops and apps with the local Drift helper.",
+  "version": "0.2.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqHJsngdi/hfafq3ELTDkgLI6VN/pB3MbUNJbdDPV+fN6PEHdVPF2ljBZAgSLUyP7tEcmN5Ihdkwm91Yl8EdAlxUf5opu8HU28RwvqtufZyRJUSUJv+j1go0Tilk8kuy2Lxmz/4MP4ZyLTakFzG0tvvA0lMII1QIQdEXLlpNH1b7KXEstAazUzI7qjmHh44PpshWzH53qsV2rThxRGnkKKaCReWjua3dmRMOkRdei9OYXr0k9OuexJgZEkJfVLF8x6U5deDXl0xFOIze/JUGhPFF7PQXVe9IoxqiGGPUnZTkqFFdwMB6l5URZ7wtHyUgxIRdnDBn+9b5gXZrVD3G0rQIDAQAB",
+  "permissions": ["nativeMessaging", "storage"],
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "action": { "default_title": "Drift for YouTube" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["capture.js", "youtube.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
