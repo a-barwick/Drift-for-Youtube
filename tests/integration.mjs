@@ -1,11 +1,13 @@
 import { chromium } from "playwright-core";
-import { appendFileSync, mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync } from "node:fs";
+import {
+  appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync,
+} from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import assert from "node:assert/strict";
-import { register, id } from "../scripts/host.mjs";
+import manifest from "../scripts/host.json" with { type: "json" };
 
 if (process.env.ALLOW_FOREGROUND_TESTS !== "1") {
   console.error(
@@ -36,10 +38,13 @@ try {
     globalThis.control = action => receive({type:"control",action,session});
   `,
   );
-  writeFileSync(host, '#!/bin/bash\nexec "' + resolve("build/Drift") + '" --diagnostic\n', {
+  symlinkSync(resolve("build/Drift"), join(dir, "Drift"));
+  writeFileSync(host, '#!/bin/bash\nexec "${0%/*}/Drift" --diagnostic\n', {
     mode: 0o755,
   });
-  register(profile, host);
+  const hosts = join(profile, "NativeMessagingHosts");
+  mkdirSync(hosts, { recursive: true });
+  writeFileSync(join(hosts, manifest.name + ".json"), JSON.stringify({ ...manifest, path: host }));
   const file = join(dir, "clip.mp4");
   if (!process.env.LIVE_YOUTUBE) {
     execFileSync("ffmpeg", [
@@ -84,7 +89,7 @@ try {
   });
   const worker =
     browser.serviceWorkers()[0] || (await browser.waitForEvent("serviceworker", { timeout: 5000 }));
-  assert.equal(new URL(worker.url()).hostname, id);
+  assert.equal(new URL(worker.url()).hostname, new URL(manifest.allowed_origins[0]).hostname);
   worker.on("console", (msg) => console.log("worker", msg.text()));
   const read = () => worker.evaluate(() => inspect());
   async function until(fn, label) {

@@ -1,0 +1,7 @@
+{
+  "name": "local.drift.youtube",
+  "description": "Drift video player",
+  "type": "stdio",
+  "path": "",
+  "allowed_origins": ["chrome-extension://glljmepdlkdcjedhagpgaoohfmgmkgjj/"]
+}
